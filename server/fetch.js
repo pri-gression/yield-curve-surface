@@ -4,10 +4,14 @@ import { mapMaturities, parseDates } from "./helper.js";
 
 let BASE = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml"
 
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 export async function fetchYearXML(year){
     const url = new URL(BASE)
     url.searchParams.set('data', 'daily_treasury_yield_curve')
     url.searchParams.set('field_tdr_date_value', String(year) )
+
+    await delay(500); // delay of 500ms 
 
     const response = await fetch(url)
 
@@ -40,6 +44,13 @@ for (let i = 1990; i <= currentYear; i++) {
     }
 }
 
-console.log(records.length)    // ~215
-console.log(records[0])        // first trading day of 2026
-console.log(records.at(-1))    // Nov 10
+// console.log(records.length)    // ~215
+// console.log(records[0])        // first trading day of 2026
+// console.log(records[1])  
+// console.log(records[2])  
+// console.log(records.at(-1))    // Nov 10
+
+// Edit - confirmed no duplicates
+// const hasDuplicates = (records) => new Set(records).size !== records.length; 
+// console.log(hasDuplicates(records))
+
