@@ -1,9 +1,8 @@
 // fetch xml data of one year from the treasury endpoints 
 import { XMLParser } from "fast-xml-parser";
-import { MATURITIES } from './maturities.js'; 
+import { mapMaturities, parseDates } from "./helper.js";
 
 let BASE = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml"
-
 
 export async function fetchYearXML(year){
     const url = new URL(BASE)
@@ -19,29 +18,28 @@ export async function fetchYearXML(year){
     return response.text() 
 }
 
-const xml = await fetchYearXML('2026')
-console.log(xml)
+const currentYear = new Date().getFullYear();
 
-const parser = new XMLParser({removeNSPrefix: true})
+// turn every day into an object 
+const records = []
 
-let entries = parser.parse(xml).feed.entry
-console.log(entries)
+// Loop over data from 1990
+for (let i = 1990; i <= currentYear; i++) {
+    const xml = await fetchYearXML(i)
 
-const finalRates = []
-const i = 0
+    const parser = new XMLParser({removeNSPrefix: true})
+    let entries = parser.parse(xml).feed.entry
 
-while(entries){
+    for (const entry of entries) {
+        const props = entry.content.properties 
 
-    const rateObjects = {
-        date: parseDates(entries[i].content.properties.NEW_DATE),
-        rates: {label, entries[i].content.properties.label}
+        records.push ({
+            date: parseDates(props.NEW_DATE),
+            rates: mapMaturities(props)
+        })
     }
-
 }
 
-// Parse Dates 
-export function parseDates (date) {
-    date = date + 'Z'
-    return new Date(date).toISOString()
-}
-
+console.log(records.length)    // ~215
+console.log(records[0])        // first trading day of 2026
+console.log(records.at(-1))    // Nov 10
